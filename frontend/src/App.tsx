@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCurrentUser, type CurrentUser, logout } from "./api/auth";
 import LoginForm from "./components/LoginForm";
+import SessionList from "./components/SessionList";
 
 function App() {
   const [user, setUser] = useState<CurrentUser | null>(null);
@@ -57,6 +58,8 @@ function App() {
         <div>
           <h2>Welcome, {user.email}</h2>
           <p>User ID: {user.id}</p>
+
+          <SessionList onCurrentSessionRevoked={() => setUser(null)} />
 
           <button
             type="button"

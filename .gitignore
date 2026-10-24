@@ -23,3 +23,5 @@ dist/
 
 PROGRESS.TXT
 cookies.txt
+*-cookies.txt
+session-*.txt

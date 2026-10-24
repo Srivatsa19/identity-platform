@@ -27,6 +27,9 @@ dependencies {
 	runtimeOnly 'org.postgresql:postgresql'
 	implementation 'org.springframework.security:spring-security-crypto'
 	runtimeOnly 'org.bouncycastle:bcprov-jdk18on:1.81'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'com.bucket4j:bucket4j-core:8.10.1'
+	implementation 'com.github.ben-manes.caffeine:caffeine'
 }
 
 tasks.named('test') {

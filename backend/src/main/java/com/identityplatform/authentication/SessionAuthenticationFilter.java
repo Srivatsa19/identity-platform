@@ -1,5 +1,6 @@
 package com.identityplatform.authentication;
 
+import com.identityplatform.session.AuthenticatedSession;
 import com.identityplatform.session.SessionAuthenticationService;
 import com.identityplatform.user.User;
 import jakarta.servlet.FilterChain;
@@ -44,8 +45,9 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
     private void authenticate(String rawToken, SecurityContext securityContext
     ) {
         try {
-            User user = sessionAuthenticationService.authenticate(rawToken);
-            securityContext.setUser(user);
+            AuthenticatedSession authenticatedSession = sessionAuthenticationService.authenticate(rawToken);
+            securityContext.setUser(authenticatedSession.user());
+            securityContext.setSessionId(authenticatedSession.sessionId());
         } catch (IllegalArgumentException ignored) {
             // Invalid session means anonymous request for now.
         }

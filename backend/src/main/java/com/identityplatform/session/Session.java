@@ -3,6 +3,7 @@ package com.identityplatform.session;
 import com.identityplatform.user.User;
 import jakarta.persistence.*;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -27,6 +28,9 @@ public class Session {
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
+    @Column(name = "last_activity_at", nullable = false)
+    private Instant lastActivityAt;
+
     @Column(name = "revoked_at")
     private Instant revokedAt;
 
@@ -38,8 +42,11 @@ public class Session {
         this.tokenHash = tokenHash;
         this.user = user;
         this.createdAt = Instant.now();
+        this.lastActivityAt = this.createdAt;
         this.expiresAt = expiresAt;
     }
+
+    private static final Duration IDLE_TIMEOUT = Duration.ofMinutes(30);
 
     public UUID getId() {
         return id;
@@ -61,6 +68,10 @@ public class Session {
         return expiresAt;
     }
 
+    public Instant getLastActivityAt() {
+        return lastActivityAt;
+    }
+
     public Instant getRevokedAt() {
         return revokedAt;
     }
@@ -70,7 +81,11 @@ public class Session {
     }
 
     public boolean isExpired() {
-        return Instant.now().isAfter(expiresAt);
+        return !Instant.now().isBefore(expiresAt);
+    }
+
+    public boolean isIdleExpired() {
+        return !Instant.now().isBefore(lastActivityAt.plus(IDLE_TIMEOUT));
     }
 
     public void revoke() {
@@ -78,4 +93,5 @@ public class Session {
             this.revokedAt = Instant.now();
         }
     }
+
 }

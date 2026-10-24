@@ -4,6 +4,7 @@ import com.identityplatform.session.CreatedSession;
 import com.identityplatform.session.SessionService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.web.bind.annotation.*;
@@ -23,8 +24,8 @@ public class AuthenticationController {
     }
 
     @PostMapping("/login")
-    public void login(@RequestBody LoginRequest request, HttpServletResponse response) {
-        CreatedSession createdSession = authenticationService.authenticate(request.email(), request.password());
+    public void login(@Valid @RequestBody LoginRequest request, @CookieValue(name = "SESSION", required = false) String existingToken, HttpServletResponse response) {
+        CreatedSession createdSession = authenticationService.authenticate(request.email(), request.password(), existingToken);
         ResponseCookie cookie = ResponseCookie
                 .from("SESSION", createdSession.rawToken())
                 .httpOnly(true)
@@ -33,11 +34,7 @@ public class AuthenticationController {
                 .path("/")
                 .maxAge(Duration.ofDays(7))
                 .build();
-
-        response.addHeader(
-                HttpHeaders.SET_COOKIE,
-                cookie.toString()
-        );
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     @PostMapping("/logout")
@@ -46,7 +43,6 @@ public class AuthenticationController {
         if (rawToken != null) {
             sessionService.revokeSession(rawToken);
         }
-
         ResponseCookie cookie = ResponseCookie
                 .from("SESSION", "")
                 .httpOnly(true)
@@ -55,12 +51,7 @@ public class AuthenticationController {
                 .path("/")
                 .maxAge(Duration.ZERO)
                 .build();
-
-        response.addHeader(
-                HttpHeaders.SET_COOKIE,
-                cookie.toString()
-        );
-
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
 }
