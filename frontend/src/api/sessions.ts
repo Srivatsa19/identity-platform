@@ -1,3 +1,5 @@
+import { getCsrfToken } from "./csrf";
+
 const API_BASE = "http://localhost:8080";
 
 export type Session = {
@@ -20,11 +22,15 @@ export async function getSessions(): Promise<Session[]> {
 }
 
 export async function revokeSession(sessionId: string): Promise<void> {
+  const csrf = await getCsrfToken();
   const response = await fetch(
     `${API_BASE}/api/sessions/${encodeURIComponent(sessionId)}`,
     {
       method: "DELETE",
       credentials: "include",
+      headers: {
+          [csrf.headerName]: csrf.token,
+      },
     }
   );
   if (!response.ok) {

@@ -1,3 +1,5 @@
+import { getCsrfToken } from "./csrf";
+
 export type CurrentUser = {
   id: string;
   email: string;
@@ -27,6 +29,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 }
 
 export async function login(request: LoginRequest): Promise<void> {
+  const csrf = await getCsrfToken();
   const response = await fetch(
     "http://localhost:8080/api/auth/login",
     {
@@ -34,6 +37,7 @@ export async function login(request: LoginRequest): Promise<void> {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        [csrf.headerName]: csrf.token,
       },
       body: JSON.stringify(request),
     }
@@ -46,11 +50,15 @@ export async function login(request: LoginRequest): Promise<void> {
 }
 
 export async function logout(): Promise<void> {
+  const csrf = await getCsrfToken();
   const response = await fetch(
     "http://localhost:8080/api/auth/logout",
     {
       method: "POST",
       credentials: "include",
+      headers: {
+          [csrf.headerName]: csrf.token,
+      },
     }
   );
 
